@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NS-3 Installation Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 80px 20px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.3em;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .progress-container {
+            max-width: 600px;
+            margin: 30px auto 0;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #94a3b8;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 100%);
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .steps-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        .step {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, #3b82f6 0%, #8b5cf6 100%);
+            transform: scaleY(0);
+            transform-origin: bottom;
+            transition: transform 0.3s ease;
+        }
+
+        .step:hover::before {
+            transform: scaleY(1);
+        }
+
+        .step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .step.completed {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.05) 100%);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .step.completed::before {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            transform: scaleY(1);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            min-width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .step.completed .step-number {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .step-number::after {
+            content: attr(data-number);
+        }
+
+        .step.completed .step-number::after {
+            content: '✓';
+        }
+
+        .step-info {
+            flex: 1;
+        }
+
+        .step-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .step-content {
+            color: #cbd5e1;
+            margin-top: 16px;
+        }
+
+        .step-content p {
+            margin-bottom: 16px;
+        }
+
+        .step-content ul {
+            margin-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        .step-content li {
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        .code-block {
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #60a5fa;
+            display: block;
+            white-space: pre;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 6px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .info-box, .note {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin: 16px 0;
+            border-left: 4px solid;
+        }
+
+        .info-box {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .note {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: #fbbf24;
+        }
+
+        .info-box strong, .note strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #f1f5f9;
+        }
+
+        .info-box a, .note a, .step-content a {
+            color: #60a5fa;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .info-box a:hover, .note a:hover, .step-content a:hover {
+            color: #93c5fd;
+        }
+
+        .img {
+            display: block;
+            max-width: 600px;
+            width: 100%;
+            margin: 20px auto;
+            border-radius: 16px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 20px 40px;
+            color: #64748b;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            margin-top: 60px;
+        }
+
+        footer p {
+            margin-bottom: 10px;
+        }
+
+        footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: #93c5fd;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5em;
+            }
+
+            .hero p {
+                font-size: 1.1em;
+            }
+
+            .step {
+                padding: 24px;
+            }
+
+            .step-header {
+                gap: 16px;
+            }
+
+            .step-number {
+                min-width: 48px;
+                height: 48px;
+            }
+
+            .step-title {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hero">
+        <div class="hero-content">
+            <h1>🌐 NS-3 Setup</h1>
+            <p>Complete installation guide for network simulation</p>
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progress</span>
+                    <span id="progressText">0 / 7</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="steps-grid">
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="1"></div>
+                    <div class="step-info">
+                        <div class="step-title">Install Oracle VM VirtualBox 7.2.2</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Download and install Oracle VM VirtualBox to create a virtual environment for NS-3.</p>
+                    <div class="info-box">
+                        <strong>📥 Download:</strong>
+                        Visit <a href="https://www.virtualbox.org/wiki/Download_Old_Builds_7_2" target="_blank">virtualbox.org</a> and download version 7.2.2
+                    </div>
+                    <p><strong>Installation Steps:</strong></p>
+                    <ul>
+                        <li>Run the installer with administrator privileges</li>
+                        <li>Follow the installation wizard</li>
+                        <li>Keep all default settings</li>
+                        <li>Complete the installation and restart if prompted</li>
+                    </ul>
+                    <img class="img" src="1.jpeg" alt="VirtualBox Old Builds">
+                    <img class="img" src="2.jpeg" alt="VirtualBox Manager">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="2"></div>
+                    <div class="step-info">
+                        <div class="step-title">Download Ubuntu 24.03.0.3</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Get the Ubuntu ISO file to set up your Linux environment.</p>
+                    <div class="info-box">
+                        <strong>📥 Download:</strong>
+                        Visit <a href="https://ubuntu.com/download/desktop" target="_blank">ubuntu.com</a> and download Ubuntu 24.03.0.3
+                    </div>
+                    <div class="note">
+                        <strong>Note:</strong>
+                        The ISO file will be approximately 4-5 GB. Ensure you have sufficient disk space.
+                    </div>
+                    <img class="img" src="5.jpeg" alt="Ubuntu Download">
+                    <img class="img" src="4.jpeg" alt="Ubuntu Desktop">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="3"></div>
+                    <div class="step-info">
+                        <div class="step-title">Create Ubuntu Virtual Machine</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Set up a new virtual machine in VirtualBox with the following specifications:</p>
+                    <div class="info-box">
+                        <strong>💾 Recommended Specifications:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>Memory (RAM):</strong> 4 GB minimum (8 GB recommended)</li>
+                            <li><strong>Hard Disk:</strong> 100 GB</li>
+                            <li><strong>CPU Cores:</strong> 2-4 cores (Cis12 = 6 core)</li>
+                        </ul>
+                    </div>
+                    <p><strong>Steps:</strong></p>
+                    <ul>
+                        <li>Open VirtualBox and click "New"</li>
+                        <li>Name: "Ubuntu NS3"</li>
+                        <li>Type: Linux</li>
+                        <li>Version: Ubuntu (64-bit)</li>
+                        <li>Allocate memory and create virtual hard disk</li>
+                        <li>Mount the Ubuntu ISO file</li>
+                    </ul>
+                    <img class="img" src="3.jpeg" alt="VM Creation">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="4"></div>
+                    <div class="step-info">
+                        <div class="step-title">Install Ubuntu Prerequisites for NS-3</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>After installing Ubuntu, update the system and install required packages.</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>sudo apt update && sudo apt upgrade -y</code>
+                    </div>
+                    <p>Install build tools and dependencies:</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>sudo apt install -y g++ python3 python3-dev pkg-config sqlite3 cmake python3-setuptools git qtbase5-dev qtchooser qt5-qmake qtbase5-dev-tools gir1.2-goocanvas-2.0 python3-gi python3-gi-cairo python3-pygraphviz gir1.2-gtk-3.0 ipython3 tcpdump wireshark</code>
+                    </div>
+                    <img class="img" src="10.jpeg" alt="Ubuntu System Update">
+                    <img class="img" src="9.jpeg" alt="Installing Prerequisites">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="5"></div>
+                    <div class="step-info">
+                        <div class="step-title">Download NS-3 (Version 3.45 or Latest)</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Download the NS-3 all-in-one package from the official website.</p>
+                    <div class="info-box">
+                        <strong>📥 Download:</strong>
+                        Visit <a href="https://www.nsnam.org/releases/" target="_blank">nsnam.org/releases</a>
+                    </div>
+                    <p>Or download directly using wget:</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>cd ~
+wget https://www.nsnam.org/releases/ns-allinone-3.45.tar.bz2
+tar xjf ns-allinone-3.45.tar.bz2
+cd ns-allinone-3.45</code>
+                    </div>
+                    <img class="img" src="7.jpeg" alt="NS-3 Download">
+                    <img class="img" src="6.jpeg" alt="NS-3 Files">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="6"></div>
+                    <div class="step-info">
+                        <div class="step-title">Install NS-3 in Ubuntu</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Build and install NS-3 on your Ubuntu system.</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>cd ns-allinone-3.45
+./build.py --enable-examples --enable-tests</code>
+                    </div>
+                    <div class="note">
+                        <strong>⏱️ Note:</strong>
+                        This process may take 15-30 minutes depending on your system specifications.
+                    </div>
+                    <p>After installation, configure NS-3:</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>cd ns-3.45
+./ns3 configure --enable-examples --enable-tests
+./ns3 build</code>
+                    </div>
+                    <p>Test your installation:</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyCode(this, event)">Copy</button>
+                        <code>./ns3 run hello-simulator</code>
+                    </div>
+                    <div class="info-box">
+                        <strong>✅ Success:</strong>
+                        If you see "Hello Simulator" output, NS-3 is successfully installed!
+                    </div>
+                    <img class="img" src="8.jpeg" alt="NS-3 Configuration">
+                </div>
+            </div>
+
+            <div class="step" onclick="toggleComplete(this)">
+                <div class="step-header">
+                    <div class="step-number" data-number="7"></div>
+                    <div class="step-info">
+                        <div class="step-title">Find Step-by-Step Installation Resources</div>
+                    </div>
+                </div>
+                <div class="step-content">
+                    <p>Access comprehensive tutorials and documentation for detailed guidance.</p>
+                    <div class="info-box">
+                        <strong>📚 Recommended Resources:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li><a href="https://www.nsnam.org/documentation/" target="_blank">Official NS-3 Documentation</a></li>
+                            <li><a href="https://www.nsnam.org/docs/tutorial/html/" target="_blank">NS-3 Tutorial</a></li>
+                            <li>Search Google for "NS-3 installation tutorial" for video guides</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🎓 NS-3 Installation Guide | Click on steps to mark as completed</p>
+        <p>For more information, visit <a href="https://www.nsnam.org/" target="_blank">nsnam.org</a></p>
+    </footer>
+
+    <script>
+        function copyCode(btn, event) {
+            event.stopPropagation();
+            const codeBlock = btn.parentElement;
+            const code = codeBlock.querySelector('code').textContent;
+
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                }, 2000);
+            });
+        }
+
+        function toggleComplete(step) {
+            step.classList.toggle('completed');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const steps = document.querySelectorAll('.step');
+            const completedSteps = document.querySelectorAll('.step.completed');
+            const progress = (completedSteps.length / steps.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${completedSteps.length} / ${steps.length}`;
+        }
+    </script>
+</body>
+
+</html>
